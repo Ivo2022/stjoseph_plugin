@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', path='css/dashboard.css') }}">
+</head>
+
+<body>
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">SJ</div>
+            <div>
+                <h2>St Joseph</h2>
+                <small>Agro-Business</small>
+            </div>
+        </div>
+
+        <p class="nav-heading">MAIN MENU</p>
+
+        <nav>
+            <a href="/" class="nav-link">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="/visitors" class="nav-link">
+                <span>♙</span> Visitors
+            </a>
+
+            <a href="/#payments" class="nav-link">
+                <span>◈</span> Payments
+            </a>
+
+            {% if "Super Admin" in admin.roles %}
+                <a href="/admin/users" class="nav-link">
+                    <span>♙</span> Administrators
+                </a>
+
+                <a href="/admin/audit-logs" class="nav-link active">
+                    <span>▤</span> Audit Logs
+                </a>
+            {% endif %}
+
+            <form method="post" action="/logout">
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <button class="nav-link logout-link" type="submit">
+                    <span>↪</span> Logout
+                </button>
+            </form>
+        </nav>
+
+        <div class="sidebar-footer">
+            <small>Management Portal</small>
+            <p>St Joseph Agro-Business</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Audit Logs</h1>
+                <p>Monitor administrative actions and account changes.</p>
+            </div>
+
+            <div class="admin-info">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Super Admin</strong>
+                    <small>{{ admin.email }}</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <h2>Administrator activity history</h2>
+                <p>Review the latest recorded management activities.</p>
+            </div>
+            <!--<button id="refreshVisitorsBtn" class="refresh-btn">
+                ↻ Refresh data
+            </button>-->
+            <a href="/admin/audit-logs" class="refresh-btn">
+                ↻ Refresh logs
+            </a>
+        </section>
+
+        <section class="content-card">
+            <div class="section-heading">
+                <div>
+                    <h2>Recent activities</h2>
+                    <p>Showing up to 200 latest records.</p>
+                </div>
+
+                <span class="record-count">
+                    {{ logs|length }} records
+                </span>
+            </div>
+
+            <div class="table-container">
+                <table class="management-table">
+                    <thead>
+                        <tr>
+                            <th>Date and time</th>
+                            <th>Administrator</th>
+                            <th>Action</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log.created_at }}</td>
+
+                            <td>
+                                <strong>
+                                    {{ log.full_name or "Unavailable account" }}
+                                </strong>
+                                {% if log.email %}
+                                    <br>
+                                    <small>{{ log.email }}</small>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="audit-action">
+                                    {{ log.action }}
+                                </span>
+                            </td>
+
+                            <td class="audit-description">
+                                {{ log.description or "—" }}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                No audit activities have been recorded yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="footer">
+            St Joseph Agro-Business Management System
+            <span>Powered by CheonTec Innovations Ltd</span>
+        </footer>
+
+    </main>
+</div>
+</body>
+</html>

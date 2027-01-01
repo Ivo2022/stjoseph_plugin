@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}">
+</head>
+<body>
+
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">SJ</div>
+            <div>
+                <h2>St Joseph</h2>
+                <small>Agro-Business</small>
+            </div>
+        </div>
+
+        <p class="nav-heading">MAIN MENU</p>
+
+        <nav>
+            <a href="/" class="nav-link">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="/visitors" class="nav-link">
+                <span>♙</span> Visitors
+            </a>
+
+            <a href="/#payments" class="nav-link">
+                <span>◈</span> Payments
+            </a>
+
+            {% if "Super Admin" in admin.roles %}
+                <a href="/admin/users" class="nav-link active">
+                    <span>♙</span> Administrators
+                </a>
+
+                <a href="/admin/audit-logs" class="nav-link">
+                    <span>▤</span> Audit Logs
+                </a>
+            {% endif %}
+
+            <form method="post" action="/logout">
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <button class="nav-link logout-link" type="submit">
+                    <span>↪</span> Logout
+                </button>
+            </form>
+        </nav>
+
+        <div class="sidebar-footer">
+            <small>Management Portal</small>
+            <p>St Joseph Agro-Business</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Administrator Management</h1>
+                <p>Manage staff accounts and system permissions.</p>
+            </div>
+
+            <div class="admin-info">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Super Admin</strong>
+                    <small>{{ admin.email }}</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <h2>Account administration</h2>
+                <p>Welcome, {{ admin.full_name }}. Manage access to the platform.</p>
+            </div>
+        </section>
+
+        <section class="stats-grid admin-statistics-grid">
+
+            <article class="stat-card">
+                <div class="stat-icon blue">♙</div>
+                <p>Total administrators</p>
+                <h2>{{ statistics.total or 0 }}</h2>
+                <small>Registered staff accounts</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <p>Active accounts</p>
+                <h2>{{ statistics.active or 0 }}</h2>
+                <small>Accounts with access</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon orange">⊘</div>
+                <p>Inactive accounts</p>
+                <h2>{{ statistics.inactive or 0 }}</h2>
+                <small>Accounts without access</small>
+            </article>
+
+        </section>
+
+        <section class="content-card admin-create-card">
+            <div class="section-heading">
+                <div>
+                    <h2>Create administrator</h2>
+                    <p>Add a staff member and assign their responsibilities.</p>
+                </div>
+            </div>
+
+            <form method="post" action="/admin/users/create" class="admin-create-form">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div class="admin-form-grid">
+                    <div class="form-field">
+                        <label for="full_name">Full name</label>
+                        <input id="full_name" type="text" name="full_name"
+                               placeholder="Enter full name" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="email">Email address</label>
+                        <input id="email" type="email" name="email"
+                               placeholder="name@example.com" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="password">Password</label>
+                        <input id="password" type="password" name="password"
+                               minlength="12" autocomplete="new-password" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="confirm_password">Confirm password</label>
+                        <input id="confirm_password" type="password"
+                               name="confirm_password" minlength="12"
+                               autocomplete="new-password" required>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label>Assign roles</label>
+                    <div class="role-options">
+                        {% for role in available_roles %}
+                        <label class="role-option">
+                            <input type="checkbox" name="role_ids" value="{{ role.id }}">
+                            <span>{{ role.role_name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <button type="submit" class="primary-action">
+                    + Create administrator
+                </button>
+            </form>
+        </section>
+
+        <section class="content-card">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Registered administrators</h2>
+                    <p>Review accounts, permissions and access status.</p>
+                </div>
+                <span class="record-count">{{ administrators|length }} displayed</span>
+            </div>
+
+            <form method="get" action="/admin/users" class="search-toolbar">
+                <input type="search" name="q" value="{{ search_query }}"
+                       placeholder="Search by name or email">
+                <button type="submit" class="secondary-action">Search</button>
+                <a href="/admin/users" class="clear-link">Clear search</a>
+            </form>
+
+            <div class="table-container">
+                <table class="management-table">
+                    <thead>
+                        <tr>
+                            <th>Administrator</th>
+                            <th>Roles</th>
+                            <th>Status</th>
+                            <th>Last login</th>
+                            <th>Manage access</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for user in administrators %}
+                        <tr>
+                            <td>
+                                <strong>{{ user.full_name }}</strong>
+                                <small class="table-subtext">{{ user.email }}</small>
+                            </td>
+
+                            <td>
+                                <div class="role-badges">
+                                {% for role in user.roles %}
+                                    <span class="role-pill">{{ role }}</span>
+                                {% else %}
+                                    <span class="muted-text">No roles assigned</span>
+                                {% endfor %}
+                                </div>
+                            </td>
+
+                            <td>
+                                {% if user.status == "active" %}
+                                    <span class="account-status account-active">Active</span>
+                                {% else %}
+                                    <span class="account-status account-inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ user.last_login_at or "Never" }}</td>
+
+                            <td>
+                                <details class="manage-details">
+                                    <summary>Manage account</summary>
+
+                                    <div class="manage-panel">
+
+                                        <form method="post"
+                                              action="/admin/users/{{ user.id }}/roles"
+                                              class="role-update-form">
+
+                                            <input type="hidden" name="csrf_token"
+                                                   value="{{ csrf_token }}">
+
+                                            <strong>Assigned roles</strong>
+
+                                            <div class="role-options vertical-roles">
+                                            {% for role in available_roles %}
+                                                <label class="role-option">
+                                                    <input type="checkbox"
+                                                           name="role_ids"
+                                                           value="{{ role.id }}"
+                                                           {% if role.role_name in user.roles %}checked{% endif %}>
+                                                    <span>{{ role.role_name }}</span>
+                                                </label>
+                                            {% endfor %}
+                                            </div>
+
+                                            <button type="submit" class="secondary-action">
+                                                Save roles
+                                            </button>
+                                        </form>
+
+                                        <form method="post"
+                                              action="/admin/users/{{ user.id }}/status"
+                                              class="status-update-form">
+
+                                            <input type="hidden" name="csrf_token"
+                                                   value="{{ csrf_token }}">
+
+                                            {% if user.status == "active" %}
+                                                <input type="hidden" name="status" value="inactive">
+                                                <button type="submit" class="danger-action">
+                                                    Deactivate account
+                                                </button>
+                                            {% else %}
+                                                <input type="hidden" name="status" value="active">
+                                                <button type="submit" class="primary-action">
+                                                    Activate account
+                                                </button>
+                                            {% endif %}
+                                        </form>
+
+                                    </div>
+                                </details>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                No administrators found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="footer">
+            St Joseph Agro-Business Management System
+            <span>Powered by CheonTec Innovations Ltd</span>
+        </footer>
+
+    </main>
+</div>
+</body>
+</html>

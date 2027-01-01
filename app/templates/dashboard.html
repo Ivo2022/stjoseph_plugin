@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', path='css/dashboard.css') }}">
+</head>
+
+<body>
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">SJ</div>
+            <div>
+                <h2>St Joseph</h2>
+                <small>Agro-Business</small>
+            </div>
+        </div>
+
+        <p class="nav-heading">MAIN MENU</p>
+
+        <nav>
+            <a href="/" class="nav-link active">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="/visitors" class="nav-link">
+                <span>♙</span> Visitors
+            </a>
+
+            <a href="#payments" class="nav-link">
+                <span>◈</span> Payments
+            </a>
+
+            {% if "Super Admin" in admin.roles %}
+                <a href="/admin/users" class="nav-link">
+                    <span>♙</span> Administrators
+                </a>
+
+                <a href="/admin/audit-logs" class="nav-link">
+                    <span>▤</span> Audit Logs
+                </a>
+            {% endif %}
+
+            <form method="post" action="/logout">
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <button class="nav-link logout-link" type="submit">
+                    <span>↪</span> Logout
+                </button>
+            </form>
+        </nav>
+
+        <div class="sidebar-footer">
+            <small>Management Portal</small>
+            <p>St Joseph Agro-Business</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Dashboard Overview</h1>
+                <p>Monitor your farm's online activities.</p>
+            </div>
+
+            <div class="admin-info">
+                <div class="avatar">A</div>
+                <div>
+                    {% for role in admin.roles %}
+                        <strong class="role-badge">{{ role }}</strong>
+                    {% endfor %}
+                    <small>{{ admin.email }}</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <h2>Welcome, {{ admin.full_name }}</h2>
+                <p>Here is an overview of your online activities and bookings.</p>
+            </div>
+
+            <button id="refreshBtn" class="refresh-btn">
+                ↻ Refresh data
+            </button>
+        </section>
+
+        <div id="errorMessage" class="error-message" hidden></div>
+
+        <section class="dashboard-group">
+            <div class="section-heading">
+                <div>
+                    <h2>Website visitors</h2>
+                    <p>Understand how people interact with your website.</p>
+                </div>
+
+                <a href="/visitors" class="text-link">
+                    View visitor analytics →
+                </a>
+            </div>
+
+            <section class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-icon green">♙</div>
+                    <p>Total visitors</p>
+                    <h2 id="totalVisitors">—</h2>
+                    <small>All recorded visitors</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">◷</div>
+                    <p>Visitors in 7 days</p>
+                    <h2 id="weeklyVisitors">—</h2>
+                    <small>Unique visitors</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon orange">↻</div>
+                    <p>Returning visitors</p>
+                    <h2 id="returningVisitors">—</h2>
+                    <small>More than one recorded session</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon green">▤</div>
+                    <p>Page views</p>
+                    <h2 id="totalPageViews">—</h2>
+                    <small>All recorded page views</small>
+                </article>
+
+            </section>
+        </section>
+
+        <section class="content-card">
+            <div class="section-heading">
+                <div>
+                    <h2>Popular pages</h2>
+                    <p>Pages receiving the most recorded views.</p>
+                </div>
+                <a href="/visitors" class="text-link">Full report →</a>
+            </div>
+
+            <div id="overviewTopPages" class="simple-list">
+                <p class="empty-state">Loading popular pages...</p>
+            </div>
+        </section>
+
+        <section class="dashboard-group">
+            <div class="section-heading">
+                <div>
+                    <h2>Booking overview</h2>
+                    <p>Monitor farm visit reservations.</p>
+                </div>
+            </div>
+
+            <section class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-icon green">▣</div>
+                    <p>Total bookings</p>
+                    <h2 id="totalBookings">—</h2>
+                    <small>All recorded bookings</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon orange">◷</div>
+                    <p>Pending bookings</p>
+                    <h2 id="pendingBookings">—</h2>
+                    <small>Awaiting review</small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon blue">✓</div>
+                    <p>Confirmed bookings</p>
+                    <h2 id="confirmedBookings">—</h2>
+                    <small>Successfully confirmed</small>
+                </article>
+
+            </section>
+        </section>
+
+        <section class="content-card" id="bookings">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Recent bookings</h2>
+                    <p>Latest farm visit reservations received.</p>
+                </div>
+
+                <span class="record-count" id="recordCount">
+                    Loading...
+                </span>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Visitor</th>
+                            <th>Contact</th>
+                            <th>Visit date</th>
+                            <th>People</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="bookingsTable">
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                Loading bookings...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            St Joseph Agro-Business Management System
+            <span>Powered by CheonTec Innovations Ltd</span>
+        </footer>
+
+    </main>
+</div>
+
+<script src="{{ url_for('static', path='js/dashboard.js') }}"></script>
+</body>
+</html>

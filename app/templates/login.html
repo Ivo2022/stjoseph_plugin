@@ -1,0 +1,22 @@
+ 
+# St Joseph Agro-Business
+
+## Administrator Login
+
+<form method="post" action="/login">
+    <label for="email">Email address</label>
+    <input type="email" id="email" name="email" required autocomplete="username">
+
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" required autocomplete="current-password">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <button type="submit">Sign In</button>
+</form>
+
+{% if error %}
+<p>{{ error }}</p>
+{% endif %}
+
+<p>Authorised administrators only.</p>
